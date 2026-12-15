@@ -1,0 +1,11 @@
+{
+  "name": "SPOTELIER | Hospitality Management & Advisory",
+  "short_name": "SPOTELIER",
+  "icons": [
+    { "src": "/img/spotelier-logo-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ],
+  "theme_color": "#383E42",
+  "background_color": "#FFFFFF",
+  "display": "browser"
+}
