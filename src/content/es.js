@@ -112,7 +112,14 @@ const pages = [
     eyebrow: 'Hospitality Management & Advisory | Sevilla',
     h1: 'Gestión hotelera y consultoría turística en Sevilla',
     lead: 'Gestionamos hoteles, hostales, hostels y edificios de apartamentos turísticos, y asesoramos a quienes los poseen o los explotan. Con un objetivo medible: que su establecimiento rinda más y mejor.',
+    heroFoot: ['Gestión hotelera', 'Apartamentos turísticos', 'Consultoría e informes'],
     blocks: [
+      {
+        type: 'statement', eyebrow: 'Nuestra forma de trabajar',
+        quote: 'Gestionamos cada establecimiento como si fuera nuestro. Porque sabemos lo que es tener uno.',
+        text: 'Detrás de SPOTELIER hay años al frente de alojamientos propios y una sólida formación en dirección de empresas y turismo. Esa combinación se traduce en decisiones medidas, comunicación clara con la propiedad y un servicio a la altura del huésped más exigente.',
+        link: 'Conocer SPOTELIER', caption: 'Casa de Pilatos, Sevilla'
+      },
       { type: 'services', eyebrow: 'Servicios', title: 'Todo lo que necesita su negocio turístico, bajo un mismo criterio' },
       { type: 'types', title: 'Gestionamos', items: ['Hoteles', 'Hostales', 'Hostels', 'Aparthoteles', 'Edificios de apartamentos turísticos'] },
       {

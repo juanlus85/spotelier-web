@@ -110,3 +110,20 @@ Pulsa **Instalar con npm** la primera vez y después **Habilitar Node.js** y **R
 ## Textos legales
 
 `src/content/legal.js` genera el aviso legal, la política de privacidad y la de cookies con los datos de `src/config.js`. Son una base correcta para una web informativa sin cookies, pero conviene que los revise tu asesoría antes de publicar.
+
+## Créditos fotográficos
+
+Las fotografías proceden de [Unsplash](https://unsplash.com) y se usan bajo la Licencia Unsplash, que permite el uso comercial sin atribución obligatoria. Se recomienda sustituirlas con el tiempo por fotos propias de los establecimientos gestionados.
+
+| Archivo (`public/img/photos/`) | Lugar | Autor en Unsplash |
+| --- | --- | --- |
+| `hero-plaza-espana` | Plaza de España, Sevilla | Alex Robertson |
+| `patio-casa-pilatos` | Casa de Pilatos, Sevilla | Vik Molina |
+| `consultoria-columnas` | Plaza de España, Sevilla | Luis Gonçalves |
+| `informes-alcazar` | Real Alcázar, Sevilla | Salvador Torres |
+| `alcazar-jardin` | Real Alcázar, Sevilla | Lianhao Qu |
+| `apartamentos-patio` | Patio en Sevilla | Aleksandra (@lksndrmk) |
+| `hotel-habitacion` | Habitación de hotel | Anna Rafal |
+| `habitacion-luz` | Habitación de hotel | Christopher Stites |
+
+Para cambiar una foto, sustituye los archivos con el mismo nombre y tamaños (`-600`, `-1000`, `-1600`… en `.jpg` y `.webp`).

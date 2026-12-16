@@ -12,6 +12,26 @@ const fmtDate = (d, lang) => new Date(d + 'T12:00:00Z').toLocaleDateString(lang 
 const pad = (n) => String(n).padStart(2, '0');
 
 const RING = (cls = '') => `<svg class="ring-art ${cls}" viewBox="0 0 560 560" aria-hidden="true" focusable="false"><circle class="hair" cx="280" cy="280" r="270"/><circle class="hair" cx="280" cy="280" r="220"/><circle class="ring" cx="280" cy="280" r="150"/><circle class="dot" cx="280" cy="280" r="40"/></svg>`;
+const PHOTOS = {
+  'hero-plaza-espana': { w: [960, 1600, 2400], ratio: '16/10', alt: { es: 'Galería de columnas de la Plaza de España de Sevilla con luz dorada', en: 'Colonnade of Plaza de España in Seville in golden light' } },
+  'patio-casa-pilatos': { w: [600, 1000, 1400], ratio: '4/5', alt: { es: 'Patio de la Casa de Pilatos, Sevilla', en: 'Courtyard of Casa de Pilatos, Seville' } },
+  'hotel-habitacion': { w: [600, 1000], ratio: '4/5', alt: { es: 'Habitación de hotel con luz natural', en: 'Hotel room in natural light' } },
+  'apartamentos-patio': { w: [600, 1000], ratio: '4/5', alt: { es: 'Patio sevillano con fuente y plantas', en: 'Sevillian courtyard with fountain and plants' } },
+  'consultoria-columnas': { w: [600, 1000], ratio: '4/5', alt: { es: 'Arcos y columnas de la Plaza de España, Sevilla', en: 'Arches and columns at Plaza de España, Seville' } },
+  'informes-alcazar': { w: [600, 1000], ratio: '4/5', alt: { es: 'Patio de las Doncellas del Real Alcázar de Sevilla', en: 'Courtyard of the Royal Alcázar of Seville' } },
+  'alcazar-jardin': { w: [960, 1600, 2400], ratio: '21/9', alt: { es: 'Jardines del Real Alcázar de Sevilla', en: 'Gardens of the Royal Alcázar of Seville' } },
+  'habitacion-luz': { w: [960, 1600, 2400], ratio: '16/9', alt: { es: 'Luz de mañana sobre una cama de hotel', en: 'Morning light on a hotel bed' } }
+};
+const SERVICE_PHOTO = { hotel: 'hotel-habitacion', apartments: 'apartamentos-patio', consulting: 'consultoria-columnas', reports: 'informes-alcazar' };
+
+function picture(name, lang, { sizes = '100vw', cls = '', eager = false, decorative = false } = {}) {
+  const ph = PHOTOS[name];
+  const set = (ext) => ph.w.map((w) => `/img/photos/${name}-${w}.${ext} ${w}w`).join(', ');
+  const [rw, rh] = ph.ratio.split('/').map(Number);
+  const w0 = ph.w[ph.w.length - 1];
+  return `<picture class="${cls}"><source type="image/webp" srcset="${set('webp')}" sizes="${sizes}"><img src="/img/photos/${name}-${ph.w[1] || ph.w[0]}.jpg" srcset="${set('jpg')}" sizes="${sizes}" width="${w0}" height="${Math.round(w0 * rh / rw)}" alt="${decorative ? '' : esc(ph.alt[lang])}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></picture>`;
+}
+
 const ARROW = '<svg class="arrow" viewBox="0 0 20 12" aria-hidden="true" focusable="false"><path d="M0 6h18M13 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
 
 /* ───────────── Datos estructurados ───────────── */
@@ -144,7 +164,9 @@ ${config.googleSiteVerification ? `<meta name="google-site-verification" content
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/fonts/Jost-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/BodoniModa-Regular.woff2" as="font" type="font/woff2" crossorigin>
+${page.hero === 'home' ? `<link rel="preload" as="image" type="image/webp" imagesrcset="/img/photos/hero-plaza-espana-960.webp 960w, /img/photos/hero-plaza-espana-1600.webp 1600w, /img/photos/hero-plaza-espana-2400.webp 2400w" imagesizes="100vw">` : ''}
 <link rel="stylesheet" href="/css/site.css?v=${V}">
+<script src="/js/early.js?v=${V}"></script>
 <script type="application/ld+json">${schemas(page)}</script>
 </head>`;
 }
@@ -161,10 +183,11 @@ function header(page) {
   }).join('');
   return `
 <a class="skip" href="#main">${ui.skip}</a>
-<header class="site-header">
+<header class="site-header${page.hero === 'home' ? ' header-over' : ''}">
   <div class="container header-inner">
     <a class="brand" href="${pathFor('home', lang)}" aria-label="SPOTELIER, ${lang === 'es' ? 'inicio' : 'home'}">
-      <img src="/img/spotelier-wordmark.svg" alt="SPOTELIER" width="200" height="22">
+      <img class="logo-dark" src="/img/spotelier-wordmark.svg" alt="SPOTELIER" width="200" height="22">
+      <img class="logo-light" src="/img/spotelier-wordmark-inverso.svg" alt="" width="200" height="22" aria-hidden="true">
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">${ui.menu}</span></button>
     <nav id="site-nav" class="site-nav" aria-label="${lang === 'es' ? 'Principal' : 'Main'}">
@@ -231,21 +254,24 @@ function breadcrumb(page) {
 function hero(page) {
   const lang = page.lang, ui = content[lang].ui;
   if (page.hero === 'home') {
+    const foot = page.heroFoot || [];
     return `
-<section class="hero hero-home">
-  <div class="hero-copy">
+<section class="hero-photo">
+  ${picture('hero-plaza-espana', lang, { cls: 'hero-bg', eager: true })}
+  <div class="hero-shade" aria-hidden="true"></div>
+  <div class="container hero-photo-inner">
     <p class="eyebrow">${esc(page.eyebrow)}</p>
-    <h1 class="display-xl">${esc(page.h1)}</h1>
+    <h1 class="display-hero">${esc(page.h1)}</h1>
     <span class="rule" aria-hidden="true"></span>
     <p class="lead">${esc(page.lead)}</p>
     <div class="actions">
-      <a class="btn btn-primary" href="${pathFor('contact', lang)}">${esc(ui.ctaPrimary)}</a>
-      <a class="btn btn-secondary" href="#servicios">${esc(ui.ctaSecondary)}</a>
+      <a class="btn btn-gold" href="${pathFor('contact', lang)}">${esc(ui.ctaPrimary)}</a>
+      <a class="btn btn-ghost" href="#servicios">${esc(ui.ctaSecondary)}</a>
     </div>
   </div>
-  <div class="hero-panel">
-    ${RING()}
-    <p class="hero-quote">${esc(config.tagline[lang]).replace('. ', '.<br>')}</p>
+  <div class="container hero-foot">
+    <ul>${foot.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
+    <p class="coords">37°23′ N | 5°59′ ${lang === 'es' ? 'O' : 'W'} | Sevilla</p>
   </div>
 </section>`;
   }
@@ -264,7 +290,7 @@ function hero(page) {
         ${config.phone ? `<a class="btn btn-link" href="${telHref(config.phone)}">${esc(config.phone)}</a>` : ''}
       </div>
     </div>
-    <aside class="hero-aside" aria-hidden="true">${RING('small')}</aside>
+    <aside class="hero-aside">${SERVICE_PHOTO[page.key] ? picture(SERVICE_PHOTO[page.key], lang, { sizes: '(max-width: 1100px) 0px, 400px', eager: true }) : RING('small')}<span class="aside-ring" aria-hidden="true"></span></aside>
   </div>
 </section>`;
   }
@@ -283,14 +309,15 @@ function hero(page) {
 
 /* ───────────── Bloques ───────────── */
 function sectionHead(eyebrow, title, extra = '') {
-  return `<div class="section-head">${eyebrow ? `<p class="eyebrow">${esc(eyebrow)}</p>` : ''}<h2 class="heading">${esc(title)}</h2>${extra}</div>`;
+  return `<div class="section-head reveal">${eyebrow ? `<p class="eyebrow">${esc(eyebrow)}</p>` : ''}<h2 class="heading">${esc(title)}</h2>${extra}</div>`;
 }
 
 const blocks = {
   services(b, page) {
     const lang = page.lang, ui = content[lang].ui;
     const cards = content[lang].services.map((s, i) => `
-      <a class="service-card" href="${pathFor(s.key, lang)}">
+      <a class="service-card reveal" href="${pathFor(s.key, lang)}">
+        <div class="card-media">${picture(SERVICE_PHOTO[s.key], lang, { sizes: '(max-width: 680px) 100vw, (max-width: 1100px) 50vw, 25vw' })}</div>
         <span class="num">${pad(i + 1)}</span>
         <h3 class="title-serif">${esc(s.title)}</h3>
         <p>${esc(s.text)}</p>
@@ -299,15 +326,27 @@ const blocks = {
     return `<section class="section" id="servicios"><div class="container">${sectionHead(b.eyebrow, b.title)}<div class="service-grid">${cards}</div></div></section>`;
   },
   types(b) {
-    return `<section class="types-band"><div class="container types-inner"><p class="types-label">${esc(b.title)}</p><ul>${b.items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div></section>`;
+    const items = b.items.map((t) => `<li>${esc(t)}</li>`).join('');
+    return `<section class="types-band" aria-label="${esc(b.title)}"><p class="types-label container">${esc(b.title)}</p>
+      <div class="marquee"><ul class="marquee-track">${items}</ul><ul class="marquee-track" aria-hidden="true">${items}</ul></div></section>`;
+  },
+  statement(b, page) {
+    const lang = page.lang;
+    return `<section class="section statement"><div class="container statement-grid">
+      <div class="statement-copy reveal"><p class="eyebrow">${esc(b.eyebrow)}</p>
+        <p class="statement-quote">${esc(b.quote)}</p>
+        <p class="body-l">${esc(b.text)}</p>
+        <a class="btn btn-link" href="${pathFor('about', lang)}">${esc(b.link)} ${ARROW}</a></div>
+      <figure class="statement-media reveal">${picture('patio-casa-pilatos', lang, { sizes: '(max-width: 1100px) 100vw, 40vw' })}<figcaption>${esc(b.caption)}</figcaption></figure>
+    </div></section>`;
   },
   why(b) {
     return `<section class="section section-dark"><div class="container">${sectionHead(b.eyebrow, b.title)}<div class="why-grid">${b.items.map((it, i) => `
-      <div class="why-item"><span class="num">${pad(i + 1)}</span><h3>${esc(it.t)}</h3><p>${esc(it.d)}</p></div>`).join('')}</div></div></section>`;
+      <div class="why-item reveal"><span class="num">${pad(i + 1)}</span><h3>${esc(it.t)}</h3><p>${esc(it.d)}</p></div>`).join('')}</div></div></section>`;
   },
   list(b) {
     return `<section class="section"><div class="container">${sectionHead(b.eyebrow, b.title)}<div class="feature-grid">${b.items.map((it) => `
-      <div class="feature"><span class="spot" aria-hidden="true"></span><h3>${esc(it.t)}</h3><p>${esc(it.d)}</p></div>`).join('')}</div></div></section>`;
+      <div class="feature reveal"><span class="spot" aria-hidden="true"></span><h3>${esc(it.t)}</h3><p>${esc(it.d)}</p></div>`).join('')}</div></div></section>`;
   },
   models(b) {
     return `<section class="section section-alt"><div class="container">${sectionHead(b.eyebrow, b.title)}<div class="model-grid">${b.items.map((it) => `
@@ -316,11 +355,12 @@ const blocks = {
   process(b, page) {
     const p = content[page.lang].shared.process;
     return `<section class="section"><div class="container">${sectionHead(p.eyebrow, p.title)}<ol class="process">${p.steps.map((s, i) => `
-      <li><span class="num">${pad(i + 1)}</span><h3>${esc(s.t)}</h3><p>${esc(s.d)}</p></li>`).join('')}</ol></div></section>`;
+      <li class="reveal"><span class="num">${pad(i + 1)}</span><h3>${esc(s.t)}</h3><p>${esc(s.d)}</p></li>`).join('')}</ol></div></section>`;
   },
   zones(b, page) {
     const z = content[page.lang].shared.zones;
-    return `<section class="section section-alt"><div class="container zones">
+    return `<div class="photo-band">${picture('alcazar-jardin', page.lang, { cls: 'band-img' })}<p class="band-caption container">${page.lang === 'es' ? 'Real Alcázar de Sevilla' : 'Royal Alcázar of Seville'}</p></div>
+    <section class="section section-alt"><div class="container zones">
       <div>${sectionHead(z.eyebrow, z.title)}<p class="body-l">${esc(z.text)}</p>
         <address class="office"><strong>SPOTELIER</strong><br>${esc(addressLine())}<br>${page.lang === 'es' ? 'Sevilla, España' : 'Seville, Spain'}</address></div>
       <ul class="chips">${z.items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
@@ -345,11 +385,10 @@ const blocks = {
   },
   cta(b, page) {
     const lang = page.lang, c = content[lang].ui.cta;
-    return `<section class="cta-band"><div class="container cta-inner">
+    return `<section class="cta-band">${picture('habitacion-luz', lang, { cls: 'cta-bg', decorative: true })}<div class="cta-shade" aria-hidden="true"></div><div class="container cta-inner">
       <div><p class="eyebrow">${esc(c.eyebrow)}</p><h2 class="heading">${esc(c.title)}</h2><p>${esc(c.text)}</p></div>
       <div class="cta-actions"><a class="btn btn-gold" href="${pathFor('contact', lang)}">${esc(c.button)}</a>
       ${config.phone ? `<a class="cta-phone" href="${telHref(config.phone)}">${esc(config.phone)}</a>` : ''}</div>
-      ${RING('cta-ring')}
     </div></section>`;
   },
   prose(b) {

@@ -88,7 +88,14 @@ const pages = [
     eyebrow: 'Hospitality Management & Advisory | Seville',
     h1: 'Hotel management and hospitality consulting in Seville',
     lead: 'We manage hotels, hostales, hostels and tourist apartment buildings, and advise the people who own or run them. With one measurable goal: that your property performs better.',
+    heroFoot: ['Hotel management', 'Tourist apartments', 'Consulting and reports'],
     blocks: [
+      {
+        type: 'statement', eyebrow: 'How we work',
+        quote: 'We run every property as if it were our own. Because we know what it is to own one.',
+        text: 'Behind SPOTELIER are years running our own accommodation and a solid background in business management and tourism. That combination means measured decisions, clear communication with owners and a service worthy of the most demanding guest.',
+        link: 'About SPOTELIER', caption: 'Casa de Pilatos, Seville'
+      },
       { type: 'services', eyebrow: 'Services', title: 'Everything your hospitality business needs, under one standard' },
       { type: 'types', title: 'We manage', items: ['Hotels', 'Hostales', 'Hostels', 'Aparthotels', 'Tourist apartment buildings'] },
       {
